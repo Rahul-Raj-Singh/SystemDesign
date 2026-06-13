@@ -52,6 +52,22 @@ public class ConsistentHashing
         return index;
     }
 
+    public StorageNode AssignNode(string data)
+    {
+        var key = ComputeHash(data);
+        
+        var index = _nodesIndex.BinarySearch(key);
+
+        Console.WriteLine(">>> " + key);
+        
+        if (index >= 0) 
+            return _nodes[index];
+        
+        index = ~index;
+        
+        return index == _nodes.Count ? _nodes[0] : _nodes[index];
+    }
+
     public void Print()
     {
         Console.WriteLine("-----------------------");
