@@ -1,0 +1,33 @@
+POSTGRES REPLICATION 101
+
+Postgres achieves replication by WAL streaming.
+
+1. On your primary DB, create new user for replication.
+
+   CREATE ROLE replicator WITH REPLICATION LOGIN PASSWORD 'secret';
+
+2. Edit 2 config files and restart.
+
+   a) postgres.conf
+     wal_level = replica
+	 max_wal_senders = 10
+	 hot_standby = on
+
+   b) pg_hba.conf
+     host replication replicator all md5
+
+3. pg_basebackup your primary db into /some-backup-folder. 
+   
+   pg_basebackup -h 172.17.0.2 -U replicator -D /tmp/replica -Fp -Xs -P -R
+
+  It will contain 2 imp files-
+  a) standby.signal -> tells db to run as standby and not primary
+  b) postgresql.auto.conf -> includes info about primary db to connect to, along with user and pass for auth
+
+4. Spin new postgres instance (replica) with -v as /some-backup-folder:/var/lib/postgresql/data
+   
+   SELECT pg_is_in_recovery(); # true on replica
+
+   SELECT * FROM pg_stat_replication; # a row on primary db indicates an active replica streaming WAL
+
+
