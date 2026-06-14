@@ -1,0 +1,31 @@
+REDIS CLUSTER 101
+
+docker run -d \
+  --name redis-cluster \
+  -p 7001-7006:7001-7006 \
+  -e IP=0.0.0.0 \
+  -e INITIAL_PORT=7001 \
+  -e MASTERS=3 \
+  grokzen/redis-cluster
+
+
+-> Above command spins up redis cluster with 3 masters with 1 replica each (total 6 nodes).
+
+-> redis-cli -c -p 7001
+(connect to redis in cluster mode)
+
+-> cluster info
+
+-> cluster nodes 
+(see how 16384 slots are divided b/w master nodes)
+
+-> cluster keyslot user:1 
+(outputs slot)
+
+-> set user:{123}:tokens 100
+   set user:{123}:last-refill 1990321
+
+   Using hash-tags we can ensure keys go to same slot (or node)
+   This avoids cross-slot query error - while using exec, lua script, mget etc
+
+
